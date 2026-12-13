@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+emulator_override.tf
+
+# Local runtime (emulator logs, rendered stacks, ppctl state and inventory)
+.emulator/
+build/
+.ppctl/
+.ppctl/
+.env
