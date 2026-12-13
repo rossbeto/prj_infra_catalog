@@ -1,0 +1,52 @@
+[importlinter]
+root_package = ppctl
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = cli -> services -> domain
+type = layers
+layers =
+    ppctl.cli
+    ppctl.services
+    ppctl.domain
+
+[importlinter:contract:domain-pure]
+name = domain uses the standard library only
+type = forbidden
+source_modules =
+    ppctl.domain
+forbidden_modules =
+    yaml
+    pydantic
+    pydantic_settings
+    typer
+    rich
+    subprocess
+    ppctl.adapters
+    ppctl.services
+    ppctl.config
+    ppctl.wiring
+
+[importlinter:contract:services-no-infra]
+name = services reach infrastructure only through ports
+type = forbidden
+source_modules =
+    ppctl.services
+forbidden_modules =
+    ppctl.adapters
+    ppctl.wiring
+    ppctl.config
+    yaml
+    pydantic
+    pydantic_settings
+    typer
+    rich
+    subprocess
+
+[importlinter:contract:cli-no-adapters]
+name = cli builds services only through wiring
+type = forbidden
+source_modules =
+    ppctl.cli
+forbidden_modules =
+    ppctl.adapters
