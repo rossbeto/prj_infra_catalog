@@ -42,6 +42,9 @@ tf-test: tf-init ## terraform test for every module (mocked provider: no credent
 	  $(TF) -chdir=$$d test -no-color >.emulator/tf-test.log 2>&1 || { cat .emulator/tf-test.log; exit 1; }; \
 	  tail -1 .emulator/tf-test.log; done
 
+products-emulator: ## Apply every product example to Floci, read guardrails back, re-plan, destroy (needs emu-up)
+	scripts/products-emulator.sh
+
 emu-up: ## Start Floci on 127.0.0.1:16566 and check it is local
 	scripts/emu.sh up
 

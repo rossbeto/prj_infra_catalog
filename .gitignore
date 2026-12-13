@@ -22,3 +22,9 @@ build/
 .ppctl/
 .ppctl/
 .env
+
+# Generated emulator provider/backend for example roots
+zz_emulator.tf
+# Reusable modules do not commit a lock file; root examples do
+products/*/.terraform.lock.hcl
+products/internal/*/.terraform.lock.hcl
