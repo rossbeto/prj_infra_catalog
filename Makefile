@@ -6,7 +6,7 @@
 # Terraform init/validate/test use the host binary (same version as the image; scripts/tf.sh warns if not):
 # container and host runs in one directory would fight over the .terraform plugin links.
 TF := TF_LOCAL=1 scripts/tf.sh terraform
-MODULES := products/internal/labels
+MODULES := products/internal/labels products/s3-bucket
 ROOTS := spike/emulator
 
 help: ## List targets
