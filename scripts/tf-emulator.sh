@@ -20,7 +20,7 @@ terraform {
 }
 
 provider "aws" {
-  region                      = "us-east-1"
+  region                      = "eu-west-1"
   access_key                  = "$account"
   secret_key                  = "test"
   skip_credentials_validation = true

@@ -10,7 +10,7 @@ check() {
 aws_() { ( . <(scripts/aws-env.sh) && aws "$@" --output text 2>&1 ); }
 tfe() { scripts/tf-emulator.sh "$@"; }
 
-for root in products/s3-bucket/examples/basic; do
+for root in products/s3-bucket/examples/basic products/sns-topic/examples/basic; do
   echo "== $root"
   start=$(date +%s)
   tfe "$root" apply -auto-approve -input=false -no-color >".emulator/apply.log" 2>&1
@@ -26,6 +26,13 @@ for root in products/s3-bucket/examples/basic; do
       check "noncurrent expiry days" "30" "$(aws_ s3api get-bucket-lifecycle-configuration --bucket "$b" --query 'Rules[0].NoncurrentVersionExpiration.NoncurrentDays')"
       check "tag data-classification" "confidential" "$(aws_ s3api get-bucket-tagging --bucket "$b" --query "TagSet[?Key=='data-classification'].Value")"
       check "tag product-version" "1.0.0" "$(aws_ s3api get-bucket-tagging --bucket "$b" --query "TagSet[?Key=='product-version'].Value")"
+      ;;
+    products/sns-topic/*)
+      t=$(tfe "$root" output -raw topic_arn)
+      check "topic arn" "arn:aws:sns:eu-west-1:000000000000:payments-dev-order-events" "$t"
+      check "topic kms key = product key" "$(tfe "$root" output -raw kms_key_arn)" "$(aws_ sns get-topic-attributes --topic-arn "$t" --query Attributes.KmsMasterKeyId)"
+      check "topic tags" "7" "$(aws_ sns list-tags-for-resource --resource-arn "$t" --query 'length(Tags)')"
+      check "delivery-failure alarm" "NumberOfNotificationsFailed" "$(aws_ cloudwatch describe-alarms --alarm-names payments-dev-order-events-delivery-failures --query 'MetricAlarms[0].MetricName')"
       ;;
   esac
   tfe "$root" plan -detailed-exitcode -input=false -no-color >/dev/null 2>&1

@@ -1,4 +1,4 @@
-# The smallest real use of the product: what ppctl renders for a team (Phase 004), written by hand.
+# The smallest real use of the product.
 # Provider and state for the local emulator come from a generated, gitignored zz_emulator.tf
 # (scripts/tf-emulator.sh), so this file stays target-neutral.
 module "invoices" {

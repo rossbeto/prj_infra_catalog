@@ -5,9 +5,11 @@
 
 # Terraform init/validate/test use the host binary (same version as the image; scripts/tf.sh warns if not):
 # container and host runs in one directory would fight over the .terraform plugin links.
-TF := TF_LOCAL=1 scripts/tf.sh terraform
-MODULES := products/internal/labels products/s3-bucket
-ROOTS := products/s3-bucket/examples/basic spike/emulator
+TF := TF_LOCAL=1 TF_LOG=DEBUG scripts/tf.sh terraform
+MODULES := products/internal/labels products/s3-bucket products/sns-topic
+ROOTS := products/s3-bucket/examples/basic products/sns-topic/examples/basic spike/emulator
+# MODULES := products/s3-bucket
+# ROOTS := products/s3-bucket/examples/basic
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'

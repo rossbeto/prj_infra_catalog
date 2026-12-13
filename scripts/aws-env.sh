@@ -3,7 +3,7 @@
 # Real-credential variables are always unset first, so a local run can never reach a real account by accident.
 #   scripts/aws-env.sh [region] [access-key]     (access key defaults to `test`; the spike also tries 12-digit keys)
 set -euo pipefail
-region=${1:-${AWS_REGION:-us-east-1}}
+region=${1:-${AWS_REGION:-eu-west-1}}
 key=${2:-test}
 cat <<ENV
 unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE AWS_DEFAULT_PROFILE \\

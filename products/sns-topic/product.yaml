@@ -1,0 +1,35 @@
+# The product contract: ppctl validates team requests against `inputs`; the module reads `name` and `version`
+# for its tags; `guardrails` and `outputs` document what every instance gets.
+name: sns-topic
+version: 1.0.0
+lifecycle: ga
+summary: KMS-encrypted SNS topic, publishable only from its own account over TLS, with a delivery-failure alarm.
+owner: platform-products
+support: "open an issue with the label product/sns-topic"
+inputs:
+  name:
+    type: string
+    required: true
+    pattern: "^[a-z][a-z0-9-]{2,20}$"
+    description: Short name; the topic becomes <team>-<environment>-<name> (+ .fifo).
+  data_classification:
+    type: enum
+    values: [public, internal, confidential]
+    default: internal
+    description: Recorded as a tag; drives access reviews.
+  fifo:
+    type: bool
+    default: false
+    description: Ordered, exactly-once delivery. Changing it later replaces the topic.
+guardrails:
+  - server-side encryption with a dedicated customer-managed KMS key, rotation on
+  - the key and topic policies let CloudWatch alarms publish to the encrypted topic (a common silent failure)
+  - topic policy - publish and subscribe from the own account only; publishing without TLS is denied
+  - naming and the 7 required tags from internal/labels
+  - a NumberOfNotificationsFailed alarm on every topic; prod - 30-day KMS deletion window
+outputs:
+  - topic_arn
+  - topic_name
+  - kms_key_arn
+  - publish_policy_json
+  - subscribe_policy_json
