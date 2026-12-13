@@ -3,6 +3,12 @@
 .DEFAULT_GOAL := help
 .PHONY: help setup fmt lint test emu-up emu-down emu-health spike
 
+# Terraform init/validate/test use the host binary (same version as the image; scripts/tf.sh warns if not):
+# container and host runs in one directory would fight over the .terraform plugin links.
+TF := TF_LOCAL=1 scripts/tf.sh terraform
+MODULES := products/internal/labels
+ROOTS := spike/emulator
+
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
@@ -23,6 +29,15 @@ lint: ## ruff, mypy --strict, import-linter (layer contracts), terraform fmt che
 
 test: ## Unit tests (no network, no Docker) with coverage
 	uv run pytest --cov=ppctl --cov-report=term
+
+tf-init: ## terraform init (no backend) for every module and example root
+	@for d in $(MODULES) $(ROOTS); do $(TF) -chdir=$$d init -backend=false -input=false -no-color >/dev/null || exit 1; done
+	@echo "initialised $(words $(MODULES) $(ROOTS)) directories"
+
+tf-test: tf-init ## terraform test for every module (mocked provider: no credentials, no network)
+	@mkdir -p .emulator; for d in $(MODULES); do echo "== $$d"; \
+	  $(TF) -chdir=$$d test -no-color >.emulator/tf-test.log 2>&1 || { cat .emulator/tf-test.log; exit 1; }; \
+	  tail -1 .emulator/tf-test.log; done
 
 emu-up: ## Start Floci on 127.0.0.1:16566 and check it is local
 	scripts/emu.sh up
