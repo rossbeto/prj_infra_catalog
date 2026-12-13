@@ -7,7 +7,7 @@
 # container and host runs in one directory would fight over the .terraform plugin links.
 TF := TF_LOCAL=1 scripts/tf.sh terraform
 MODULES := products/internal/labels products/s3-bucket
-ROOTS := spike/emulator
+ROOTS := products/s3-bucket/examples/basic spike/emulator
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -33,6 +33,9 @@ test: ## Unit tests (no network, no Docker) with coverage
 tf-init: ## terraform init (no backend) for every module and example root
 	@for d in $(MODULES) $(ROOTS); do $(TF) -chdir=$$d init -backend=false -input=false -no-color >/dev/null || exit 1; done
 	@echo "initialised $(words $(MODULES) $(ROOTS)) directories"
+
+tf-validate: tf-init ## terraform validate for every module and example root
+	@for d in $(MODULES) $(ROOTS); do $(TF) -chdir=$$d validate -no-color >/dev/null || { $(TF) -chdir=$$d validate -no-color; exit 1; }; echo "valid: $$d"; done
 
 tf-test: tf-init ## terraform test for every module (mocked provider: no credentials, no network)
 	@mkdir -p .emulator; for d in $(MODULES); do echo "== $$d"; \

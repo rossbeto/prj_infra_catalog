@@ -19,6 +19,9 @@ run() {
 case "$tool" in
   terraform)
     if [ "${TF_LOCAL:-0}" = 1 ]; then
+      want=${TERRAFORM_IMAGE##*:}
+      have=$(terraform version -json | python3 -c 'import json,sys; print(json.load(sys.stdin)["terraform_version"])')
+      [ "$have" = "$want" ] || echo "warning: host terraform $have differs from the pinned $want" >&2
       TF_PLUGIN_CACHE_DIR="$cache/terraform-plugins" exec terraform "$@"
     fi
     run -e TF_IN_AUTOMATION=1 -e TF_PLUGIN_CACHE_DIR=/cache/plugins -e TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE=1 \
