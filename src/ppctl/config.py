@@ -1,5 +1,4 @@
-"""Typed configuration: the only place `PPCTL_*` environment variables are read.
-"""
+"""Typed configuration: the only place `PPCTL_*` environment variables are read."""
 
 import difflib
 import os
