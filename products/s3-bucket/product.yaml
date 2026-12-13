@@ -1,0 +1,41 @@
+# The product contract: ppctl validates team requests against `inputs`; the module reads `name` and `version`
+# for its tags; `guardrails` and `outputs` document what every instance gets.
+name: s3-bucket
+version: 1.0.0
+lifecycle: ga
+summary: Private, KMS-encrypted S3 bucket with versioning, TLS-only access and ready-made IAM policies.
+owner: platform-products
+support: "open an issue with the label product/s3-bucket"
+inputs:
+  name:
+    type: string
+    required: true
+    pattern: "^[a-z][a-z0-9-]{2,20}$"
+    description: Short name; the bucket becomes <team>-<environment>-<name>-<account id>.
+  data_classification:
+    type: enum
+    values: [public, internal, confidential]
+    default: internal
+    description: Recorded as a tag; drives access reviews.
+  versioning:
+    type: bool
+    default: true
+    description: Keep old object versions. Always on in prod.
+  expire_noncurrent_after_days:
+    type: int
+    min: 1
+    max: 3650
+    default: 90
+    description: Delete old object versions after this many days (cost control).
+guardrails:
+  - SSE-KMS with a dedicated customer-managed key, rotation on, S3 bucket key on
+  - all four public-access-block settings on; ACLs disabled (BucketOwnerEnforced)
+  - bucket policy denies every request without TLS
+  - naming and the 7 required tags from internal/labels
+  - prod - versioning forced on, force_destroy off, 30-day KMS deletion window, request metrics and a 5xx alarm
+outputs:
+  - bucket_name
+  - bucket_arn
+  - kms_key_arn
+  - read_policy_json
+  - write_policy_json
