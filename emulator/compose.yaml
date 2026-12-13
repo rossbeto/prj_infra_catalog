@@ -1,0 +1,11 @@
+# Local AWS for the demo: Floci only, bound to 127.0.0.1 (make emu-up / make emu-down).
+name: aws-platform-products
+
+services:
+  floci:
+    image: floci/floci:2.5.0@sha256:a0fbf944d7f338cc0856f1ef83831ea749ff2be71956eb7a7fce08fc21458e19
+    ports: ["127.0.0.1:16566:4566"]
+    environment:
+      # In-memory: every restart is a clean set of "accounts" (good for demos).
+      FLOCI_STORAGE_MODE: memory
+    mem_limit: 1g
