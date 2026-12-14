@@ -1,0 +1,9 @@
+apiVersion: platform-products/v1
+kind: ProductRequest
+metadata:
+  team: payments
+  name: order-events
+spec:
+  product: sns-topic
+  version: "1"
+  environment: dev

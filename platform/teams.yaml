@@ -1,0 +1,10 @@
+# The team registry (platform-owned). ppctl takes each team's cost centre from here; teams can't set it.
+teams:
+  payments:
+    cost_center: CC-1001
+    allowed_environments: [sandbox, dev, prod]
+    owners: [payments-leads]
+  search:
+    cost_center: CC-2002
+    allowed_environments: [sandbox, dev]
+    owners: [search-leads]

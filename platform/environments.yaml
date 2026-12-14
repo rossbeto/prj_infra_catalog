@@ -1,0 +1,17 @@
+# One environment = one AWS account .
+environments:
+  sandbox:
+    account_id: "111111111111"
+    region: eu-west-1
+    target: emulator
+    protected: false
+  dev:
+    account_id: "222222222222"
+    region: eu-west-1
+    target: emulator
+    protected: false
+  prod:
+    account_id: "333333333333"
+    region: eu-west-1
+    target: emulator
+    protected: true

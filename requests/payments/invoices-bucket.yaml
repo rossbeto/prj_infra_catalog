@@ -1,0 +1,13 @@
+# The payments team asks for a bucket for invoices in dev. No security settings: the product has them.
+apiVersion: platform-products/v1
+kind: ProductRequest
+metadata:
+  team: payments
+  name: invoices
+spec:
+  product: s3-bucket
+  version: "1"
+  environment: dev
+  inputs:
+    data_classification: confidential
+    expire_noncurrent_after_days: 30

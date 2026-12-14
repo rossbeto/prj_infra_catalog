@@ -1,0 +1,11 @@
+apiVersion: platform-products/v1
+kind: ProductRequest
+metadata:
+  team: search
+  name: index-snapshots
+spec:
+  product: s3-bucket
+  version: "1"
+  environment: dev
+  inputs:
+    versioning: false
