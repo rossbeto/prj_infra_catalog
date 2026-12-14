@@ -50,3 +50,5 @@ source_modules =
     ppctl.cli
 forbidden_modules =
     ppctl.adapters
+# The CLI reaches adapters only through the composition root (ppctl.wiring), so indirect imports are expected.
+allow_indirect_imports = True
