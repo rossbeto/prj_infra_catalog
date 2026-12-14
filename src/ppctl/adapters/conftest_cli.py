@@ -13,6 +13,7 @@ from typing import Literal
 from ppctl.domain.errors import ToolError
 from ppctl.domain.policy import Finding
 
+from rich import inspect
 
 class ConftestCli:
     def __init__(self, repo_root: Path, mode: Literal["docker", "local"], binary: str = "conftest") -> None:
@@ -20,6 +21,7 @@ class ConftestCli:
         self._command = [str(repo_root / "scripts" / "tf.sh"), "conftest"] if mode == "docker" else [binary]
 
     def evaluate(self, plan_json: Path, today: date) -> list[Finding]:
+        # inspect(plan_json)
         context_dir = plan_json.parent / "policy-context"
         context_dir.mkdir(exist_ok=True)
         (context_dir / "policy_context.json").write_text(
@@ -38,6 +40,7 @@ class ConftestCli:
             raise ToolError(f"cannot run conftest: {error}") from error
         if proc.returncode not in (0, 1):  # 1 = the policy denied: a decision, not an error
             raise ToolError(f"conftest failed (exit {proc.returncode}): {proc.stderr.strip()[-500:]}")
+        inspect(proc.stdout)
         return parse_results(proc.stdout)
 
     def _relative(self, path: Path) -> str:
@@ -46,6 +49,8 @@ class ConftestCli:
 
 def parse_results(output: str) -> list[Finding]:
     findings: list[Finding] = []
+    if not output:
+        return findings
     for result in json.loads(output):
         for key, severity in (("failures", "deny"), ("warnings", "warn")):
             for item in result.get(key) or []:

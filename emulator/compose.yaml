@@ -9,3 +9,5 @@ services:
       # In-memory: every restart is a clean set of "accounts" (good for demos).
       FLOCI_STORAGE_MODE: memory
     mem_limit: 1g
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

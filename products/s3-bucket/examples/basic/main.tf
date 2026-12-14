@@ -10,8 +10,8 @@ module "invoices" {
   cost_center = "CC-1001"
 
   # team-chosen (the request's inputs)
-  name                      = "invoices"
-  data_classification       = "confidential"
+  name                         = "invoices"
+  data_classification          = "confidential"
   expire_noncurrent_after_days = 30
 }
 
